@@ -6,8 +6,8 @@ import (
 	"go.opentelemetry.io/collector/featuregate"
 )
 
-var ReceiverK8sobjectsDropLegacyEventAttributesFeatureGate = featuregate.GlobalRegistry().MustRegister(
-	"receiver.k8sobjects.dropLegacyEventAttributes",
+var ReceiverK8sObjectsDropLegacyEventAttributesFeatureGate = featuregate.GlobalRegistry().MustRegister(
+	"receiver.k8s_objects.dropLegacyEventAttributes",
 	featuregate.StageAlpha,
 	featuregate.WithRegisterDescription("When enabled, watch mode no longer sets the legacy `event.domain` and `event.name` log record attributes. `event.name` was set to the object's `metadata.name`, which is a per-object value."),
 	featuregate.WithRegisterReferenceURL("https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/53963"),

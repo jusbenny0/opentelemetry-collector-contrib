@@ -15,7 +15,7 @@ status:
     emeritus: [hvaghani221, dmitryax]
 
 feature_gates:
-  - id: receiver.k8sobjects.dropLegacyEventAttributes
+  - id: receiver.k8s_objects.dropLegacyEventAttributes
     stage: alpha
     from_version: v0.168.0
     description: >-

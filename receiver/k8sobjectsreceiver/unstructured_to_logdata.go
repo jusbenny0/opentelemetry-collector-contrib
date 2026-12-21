@@ -33,7 +33,7 @@ func watchObjectsToLogData(event *watch.Event, observedAt time.Time, config *K8s
 		}},
 	}
 
-	if metadata.ReceiverK8sobjectsDropLegacyEventAttributesFeatureGate.IsEnabled() {
+	if metadata.ReceiverK8sObjectsDropLegacyEventAttributesFeatureGate.IsEnabled() {
 		return unstructuredListToLogData(&ul, observedAt, config, version), nil
 	}
 

@@ -232,57 +232,6 @@ func TestUnstructuredListToLogData(t *testing.T) {
 		)
 	})
 
-	t.Run("Test watch objects drop legacy event attributes with feature gate", func(t *testing.T) {
-		id := metadata.ReceiverK8sobjectsDropLegacyEventAttributesFeatureGate.ID()
-		require.NoError(t, featuregate.GlobalRegistry().Set(id, true))
-		t.Cleanup(func() { _ = featuregate.GlobalRegistry().Set(id, false) })
-
-		config := &K8sObjectsConfig{
-			gvr: &schema.GroupVersionResource{
-				Group:    "",
-				Version:  "v1",
-				Resource: "events",
-			},
-		}
-		watchedEvent := &watch.Event{
-			Type: watch.Added,
-			Object: &unstructured.Unstructured{
-				Object: map[string]any{
-					"kind":       "Event",
-					"apiVersion": "v1",
-					"metadata": map[string]any{
-						"name":      "generic-name",
-						"namespace": "my-namespace",
-					},
-				},
-			},
-		}
-
-		logs, err := watchObjectsToLogData(watchedEvent, time.Now(), config, "0.1")
-		require.NoError(t, err)
-		require.Equal(t, 1, logs.LogRecordCount())
-
-		lr := logs.ResourceLogs().At(0).ScopeLogs().At(0).LogRecords().At(0)
-		_, ok := lr.Attributes().Get("event.name")
-		assert.False(t, ok)
-		_, ok = lr.Attributes().Get("event.domain")
-		assert.False(t, ok)
-		assert.Empty(t, lr.EventName())
-
-		k8sResourceName, ok := lr.Attributes().Get("k8s.resource.name")
-		assert.True(t, ok)
-		assert.Equal(t, "events", k8sResourceName.AsString())
-
-		body := lr.Body().Map()
-		object, ok := body.Get("object")
-		require.True(t, ok)
-		objectMetadata, ok := object.Map().Get("metadata")
-		require.True(t, ok)
-		name, ok := objectMetadata.Map().Get("name")
-		require.True(t, ok)
-		assert.Equal(t, "generic-name", name.AsString())
-	})
-
 	t.Run("Test pull and watch objects both scope name and version", func(t *testing.T) {
 		version := "0.1"
 		observedTimestamp := time.Now()
@@ -336,4 +285,56 @@ func TestUnstructuredListToLogData(t *testing.T) {
 		assert.Equal(t, metadata.ScopeName, pullEventLogRecordScope.Name())
 		assert.Equal(t, version, pullEventLogRecordScope.Version())
 	})
+}
+
+// This test toggles a global feature gate, so it must not run in parallel.
+func TestWatchObjectsDropLegacyEventAttributes(t *testing.T) {
+	id := metadata.ReceiverK8sObjectsDropLegacyEventAttributesFeatureGate.ID()
+	require.NoError(t, featuregate.GlobalRegistry().Set(id, true))
+	t.Cleanup(func() { _ = featuregate.GlobalRegistry().Set(id, false) })
+
+	config := &K8sObjectsConfig{
+		gvr: &schema.GroupVersionResource{
+			Group:    "",
+			Version:  "v1",
+			Resource: "events",
+		},
+	}
+	watchedEvent := &watch.Event{
+		Type: watch.Added,
+		Object: &unstructured.Unstructured{
+			Object: map[string]any{
+				"kind":       "Event",
+				"apiVersion": "v1",
+				"metadata": map[string]any{
+					"name":      "generic-name",
+					"namespace": "my-namespace",
+				},
+			},
+		},
+	}
+
+	logs, err := watchObjectsToLogData(watchedEvent, time.Now(), config, "0.1")
+	require.NoError(t, err)
+	require.Equal(t, 1, logs.LogRecordCount())
+
+	lr := logs.ResourceLogs().At(0).ScopeLogs().At(0).LogRecords().At(0)
+	_, ok := lr.Attributes().Get("event.name")
+	assert.False(t, ok)
+	_, ok = lr.Attributes().Get("event.domain")
+	assert.False(t, ok)
+	assert.Empty(t, lr.EventName())
+
+	k8sResourceName, ok := lr.Attributes().Get("k8s.resource.name")
+	assert.True(t, ok)
+	assert.Equal(t, "events", k8sResourceName.AsString())
+
+	body := lr.Body().Map()
+	object, ok := body.Get("object")
+	require.True(t, ok)
+	objectMetadata, ok := object.Map().Get("metadata")
+	require.True(t, ok)
+	name, ok := objectMetadata.Map().Get("name")
+	require.True(t, ok)
+	assert.Equal(t, "generic-name", name.AsString())
 }

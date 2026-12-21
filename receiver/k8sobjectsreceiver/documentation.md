@@ -8,7 +8,7 @@ This component has the following feature gates:
 
 | Feature Gate | Stage | Description | From Version | To Version | Reference |
 | ------------ | ----- | ----------- | ------------ | ---------- | --------- |
-| `receiver.k8sobjects.dropLegacyEventAttributes` | alpha | When enabled, watch mode no longer sets the legacy `event.domain` and `event.name` log record attributes. `event.name` was set to the object's `metadata.name`, which is a per-object value. | v0.168.0 | N/A | [Link](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/53963) |
+| `receiver.k8s_objects.dropLegacyEventAttributes` | alpha | When enabled, watch mode no longer sets the legacy `event.domain` and `event.name` log record attributes. `event.name` was set to the object's `metadata.name`, which is a per-object value. | v0.168.0 | N/A | [Link](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/53963) |
 | `receiver.k8sobjects.useInformerObserver` | alpha | When enabled, the receiver collects objects via a shared informer factory (List+Watch backed by an in-memory cache) instead of the legacy per-object pull/watch observers. Pull mode reads from the informer cache; watch mode uses informer event handlers with automatic relist/reconnect. The `pull` RBAC now also requires the `watch` verb, `resource_version` is ignored, and `exclude_watch_type: [BOOKMARK, ERROR]` is a no-op. | v0.164.0 | N/A | [Link](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/43602) |
 
 For more information about feature gates, see the [Feature Gates](https://github.com/open-telemetry/opentelemetry-collector/blob/main/featuregate/README.md) documentation.
